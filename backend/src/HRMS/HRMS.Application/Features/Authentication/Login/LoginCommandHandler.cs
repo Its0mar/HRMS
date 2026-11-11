@@ -12,6 +12,7 @@ namespace HRMS.Application.Features.Authentication.Login
         IPasswordHasher passwordHasher,
         IAccessTokenGenerator accessTokenGenerator,
         IRefreshTokenGenerator refreshTokenGenerator,
+        ICurrentUser currentUser,
         ILogger<LoginCommandHandler> logger)
     : ICommandHandler<LoginCommand, LoginResponse>
     {
@@ -30,7 +31,9 @@ namespace HRMS.Application.Features.Authentication.Login
 
             if (user is null || user.Id is not int userId || !user.CanAuthenticate || !passwordHasher.Verify(command.Password, user.PasswordHash))
             {
-                logger.LogWarning("Failed authentication attempt for identifier {Identifier}", identifier);
+                logger.LogWarning("Failed authentication attempt for identifier {Identifier} from IP {IpAddress}",
+                    identifier, currentUser.IpAddress);
+
                 return AuthenticationErrors.InvalidCredentials;
             }
 

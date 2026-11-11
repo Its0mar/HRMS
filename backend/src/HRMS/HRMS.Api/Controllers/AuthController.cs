@@ -7,6 +7,7 @@ using HRMS.Application.Features.Authentication.Logout;
 using HRMS.Application.Features.Authentication.RefreshToken;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace HRMS.Api.Controllers;
 
@@ -16,6 +17,18 @@ public sealed class AuthController(ICommandDispatcher dispatcher) : ApiControlle
 {
     private const string RefreshTokenCookieName = "refreshToken";
 
+
+    /// <summary>
+    /// Authenticates a user with email/username and password.
+    /// </summary>
+    /// <remarks>
+    /// On success, returns an access token (JWT) and sets an HTTP-only secure 'refreshToken' cookie.
+    /// Rate limited to 5 attempts per minute per IP.
+    /// </remarks>
+    /// <response code="200">Returns user profile and JWT access token.</response>
+    /// <response code="400">If validation fails or credentials are invalid.</response>
+    /// <response code="429">If rate limit (5 attempts/min) is exceeded.</response>
+    [EnableRateLimiting("login-limiter")]
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
@@ -30,6 +43,15 @@ public sealed class AuthController(ICommandDispatcher dispatcher) : ApiControlle
             Problem);
     }
 
+
+    /// <summary>
+    /// Issues a new JWT access token using the HTTP-only refresh token cookie.
+    /// </summary>
+    /// <remarks>
+    /// The browser must send the 'refreshToken' cookie with this request (CORS withCredentials: true).
+    /// </remarks>
+    /// <response code="200">Returns a new access token.</response>
+    /// <response code="401">If the refresh token is missing, expired, or revoked.</response>
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh(CancellationToken cancellationToken)
     {
@@ -47,6 +69,11 @@ public sealed class AuthController(ICommandDispatcher dispatcher) : ApiControlle
             Problem);
     }
 
+    /// <summary>
+    /// Logs out the user by revoking the refresh token and deleting the cookie.
+    /// </summary>
+    /// <response code="204">Logged out successfully.</response>
+    [Authorize]
     [HttpPost("logout")]
     public async Task<IActionResult> Logout(CancellationToken cancellationToken)
     {
@@ -61,6 +88,12 @@ public sealed class AuthController(ICommandDispatcher dispatcher) : ApiControlle
             Problem);
     }
 
+    /// <summary>
+    /// Changes the password for the currently authenticated user.
+    /// </summary>
+    /// <response code="200">Password changed successfully.</response>
+    /// <response code="400">If the old password is incorrect or new password does not meet requirements.</response>
+    /// <response code="401">If not authenticated.</response>
     [Authorize]
     [HttpPost("change-password")]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
@@ -82,6 +115,6 @@ public sealed class AuthController(ICommandDispatcher dispatcher) : ApiControlle
         Secure = true,
         SameSite = SameSiteMode.None,
         Expires = expiresAt,
-        Path = "/api"
+        Path = "/api/v1/auth"
     };
 }

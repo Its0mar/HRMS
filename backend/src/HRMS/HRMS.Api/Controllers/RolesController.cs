@@ -26,6 +26,10 @@ namespace HRMS.Api.Controllers
             _currentUser = currentUser;
         }
 
+        /// <summary>
+        /// Retrieves all roles for the organization.
+        /// </summary>
+        /// <remarks>Requires 'Roles.View' permission.</remarks>
         [HttpGet]
         [Authorize(Permissions.Roles.View)]
         public async Task<IActionResult> GetAll(
@@ -40,6 +44,10 @@ namespace HRMS.Api.Controllers
                 Problem);
         }
 
+        /// <summary>
+        /// Creates a new role with assigned permissions.
+        /// </summary>
+        /// <remarks>Requires 'Roles.Create' permission.</remarks>
         [HttpPost]
         [Authorize(Permissions.Roles.Create)]
         public async Task<IActionResult> Create(
@@ -69,6 +77,10 @@ namespace HRMS.Api.Controllers
                 Problem);
         }
 
+        /// <summary>
+        /// Retrieves all available system permissions to build the role assignment checklist in UI.
+        /// </summary>
+        /// <remarks>Requires 'Roles.View' permission.</remarks>
         [HttpGet("permissions")]
         [Authorize(Permissions.SystemPermissions.View)]
         public async Task<IActionResult> GetPermissionOptions(

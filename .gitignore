@@ -53,5 +53,9 @@ Thumbs.db
 .idea/
 
 
+*.pdf
+
+
 sql/
 .agents/
+notes/

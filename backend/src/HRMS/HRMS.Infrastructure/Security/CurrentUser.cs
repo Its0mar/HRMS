@@ -22,6 +22,8 @@ internal sealed class CurrentUser : ICurrentUser
     public int OrganizationId => ReadRequiredIntegerClaim("organization_id");
     public int EmployeeId => ReadRequiredIntegerClaim("employee_id");
 
+    public string IpAddress => _httpContextAccessor.HttpContext?.Connection?.RemoteIpAddress?.ToString() ?? throw new NullReferenceException("user is not logged in");
+
     private ClaimsPrincipal? User => _httpContextAccessor.HttpContext?.User;
 
     private int ReadRequiredIntegerClaim(params string[] claimTypes)
