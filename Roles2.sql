@@ -21,7 +21,7 @@ BEGIN
         ON rp.RoleId = r.Id
     LEFT JOIN dbo.Permissions AS p
         ON p.Id = rp.PermissionId
-    WHERE r.OrganizationId = @OrganizationId
+    WHERE r.OrganizationId = @OrganizationId OR r.OrganizationId IS NULL
     ORDER BY r.Name, p.Code;
 END;
 

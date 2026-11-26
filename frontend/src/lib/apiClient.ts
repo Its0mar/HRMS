@@ -49,7 +49,7 @@ apiClient.interceptors.request.use(
 // ==========================================
 //A response interceptor executes after receiving an API response.
 
-refreshClient.interceptors.response.use(
+apiClient.interceptors.response.use(
   (response) => response, // Any status code 2xx passes through
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & {

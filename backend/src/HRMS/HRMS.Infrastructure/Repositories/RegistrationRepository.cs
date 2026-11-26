@@ -1,8 +1,10 @@
-using System.Data;
 using HRMS.Application.Abstractions.Persistence;
 using HRMS.Domain.Entities;
+using HRMS.Domain.Entities.Common;
+using HRMS.Domain.Entities.Roles;
 using HRMS.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
+using System.Data;
 using static HRMS.Infrastructure.Persistence.SqlParams;
 
 namespace HRMS.Infrastructure.Repositories;
@@ -32,7 +34,8 @@ internal sealed class RegistrationRepository(
             var organizationId = await CreateOrganizationAsync(connection, transaction, organization, cancellationToken);
 
             var ownerUserId = await CreateUserAsync(connection, transaction, user, organizationId, cancellationToken);
-            await AssignRoleAsync(connection, transaction, ownerUserId, roleId: 10, cancellationToken);
+
+            await AssignRoleAsync(connection, transaction, ownerUserId, SystemRoles.Owner, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return new OrganizationRegistrationResult(organizationId, ownerUserId);
         }

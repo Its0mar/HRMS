@@ -100,6 +100,7 @@ public sealed class AuthController(ICommandDispatcher dispatcher) : ApiControlle
     {
         var command = new ChangePasswordCommand(request.OldPassword, request.NewPassword);
         var result = await dispatcher.SendAsync(command, cancellationToken);
+
         return result.Match<IActionResult>(
             _ => Ok(new { message = "Password updated successfully." }),
             Problem);

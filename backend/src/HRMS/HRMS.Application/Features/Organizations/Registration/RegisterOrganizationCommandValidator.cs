@@ -31,7 +31,7 @@ namespace HRMS.Application.Features.Organizations.Registration
                 .WithMessage("Website must be a valid absolute URL.");
 
             RuleFor(x => x.LogoUrl)
-                .MaximumLength(100)
+                .MaximumLength(300)
                 .Must(BeValidOptionalUrl)
                 .WithMessage("Logo URL must be a valid absolute URL.");
 
