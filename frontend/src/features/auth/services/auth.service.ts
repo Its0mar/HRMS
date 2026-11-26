@@ -1,6 +1,6 @@
 import { apiClient } from "../../../lib/apiClient";
 import { API_ROUTES } from "../../../lib/apiRoutes";
-import type { LoginCredentials, LoginResponse, OrgRegisterPayload, OrgRegisterResponse } from "../types";
+import type { ChangePasswordPayload, ChangePasswordResponse, LoginCredentials, LoginResponse, OrgRegisterPayload, OrgRegisterResponse } from "../types";
 
 
 export const authService = {
@@ -18,5 +18,13 @@ export const authService = {
             organizationData
         );
         return response.data;   
+    },
+
+    changePassword: async (payload: ChangePasswordPayload) : Promise<ChangePasswordResponse> => {
+        const response = await apiClient.post<ChangePasswordResponse>(
+            API_ROUTES.AUTH.CHANGE_PASSWORD,
+            payload
+        );
+        return response.data;
     }
 };

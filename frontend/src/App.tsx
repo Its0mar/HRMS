@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { useAuthStore } from './store/useAuthStore';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { RegisterPage } from './features/auth/pages/RegisterPage';
+import { Header } from './features/common/components/Header';
 
 // Simple temporary Dashboard to verify successful login
 function DashboardPage() {
@@ -12,6 +13,7 @@ function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 p-8 text-white">
+      <Header/>
       <div className="mx-auto max-w-4xl rounded-xl border border-slate-800 bg-slate-900 p-6">
         <div className="flex items-center justify-between">
           <div>

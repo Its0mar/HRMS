@@ -87,3 +87,23 @@ export interface OrgRegisterResponse {
   ownerUserId: number;
 }
 
+//Change Password
+
+export const changePasswordSchema = z.object({
+    oldPassword: z.string().min(8, 'Old password must be at least 8 characters'),
+    newPassword: z.string().min(8, 'New password must be at least 8 characters'),
+    confirmNewPassword: z.string().min(8, 'Please confirm your new password'),
+}).refine((data) => data.newPassword === data.confirmNewPassword, {
+    message: 'New passwords do not match',
+    path: ['confirmNewPassword'],
+}).refine((data) => data.newPassword !== data.oldPassword, {
+    message: 'New password must be different from current password',
+    path: ['newPassword'],
+});
+
+export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
+export type ChangePasswordPayload = Omit<ChangePasswordFormValues, "confirmNewPassword">;
+
+export interface ChangePasswordResponse {
+  message: string;
+}
