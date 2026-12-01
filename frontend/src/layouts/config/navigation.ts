@@ -9,6 +9,7 @@ import {
   ReceiptText,
   ShieldCheck,
 } from "lucide-react";
+import { PERMISSIONS } from "../../features/auth/constants/permissions";
 
 export interface NavItem {
   label: string;
@@ -30,13 +31,13 @@ export const navigationSections: NavSection[] = [
         label: "Departments",
         path: "/departments",
         icon: Building2,
-        permission: "departments.view",
+        permission: PERMISSIONS.DEPARTMENTS.VIEW,
       },
       {
         label: "Positions",
         path: "/positions",
         icon: Briefcase,
-        permission: "positions.view",
+        permission: PERMISSIONS.POSITIONS.VIEW,
       },
     ],
   },
@@ -47,25 +48,25 @@ export const navigationSections: NavSection[] = [
         label: "Employees",
         path: "/employees",
         icon: Users,
-        permission: "employees.view",
+        permission: PERMISSIONS.EMPLOYEES.VIEW,
       },
       {
         label: "Attendance",
         path: "/attendance",
         icon: Clock,
-        permission: "attendance.view",
+        permission: PERMISSIONS.ATTENDANCE.VIEW,
       },
       {
         label: "Leaves",
         path: "/leaves",
         icon: CalendarDays,
-        permission: "leaves_leaveRequest.View",
+        permission: PERMISSIONS.LEAVE_REQUESTS.VIEW,
       },
       {
         label: "Work Schedules",
         path: "/work-schedules",
         icon: CalendarCheck,
-        permission: "workSchedules.manage",
+        permission: PERMISSIONS.WORK_SCHEDULES.MANAGE,
       },
     ],
   },
@@ -86,7 +87,7 @@ export const navigationSections: NavSection[] = [
         label: "Roles & Access",
         path: "/roles",
         icon: ShieldCheck,
-        permission: "roles.view",
+        permission: PERMISSIONS.ROLES.VIEW,
       },
     ],
   },

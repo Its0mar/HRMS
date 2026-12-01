@@ -1,9 +1,12 @@
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { AuthInitializer } from "./components/AuthInitializer";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { PermissionRoute } from "./components/PermissionRoute";
 import { useAuthStore } from "./store/useAuthStore";
 import { LoginPage } from "./features/auth/pages/LoginPage";
 import { RegisterPage } from "./features/auth/pages/RegisterPage";
+import { ForbiddenPage } from "./features/auth/pages/ForbiddenPage";
+import { PERMISSIONS } from "./features/auth/constants/permissions";
 import { AppLayout } from "./layouts/AppLayout";
 
 // Reusable page header placeholder for upcoming modules
@@ -81,60 +84,73 @@ function App() {
           {/* Protected Routes inside App Shell Layout */}
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
-              <Route path="/" element={<Navigate to="/departments" replace />} />
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/forbidden" element={<ForbiddenPage />} />
               <Route
                 path="/departments"
                 element={
-                  <PlaceholderPage
-                    title="Departments"
-                    description="Manage company departments, units, and manager assignments."
-                  />
+                  <PermissionRoute permission={PERMISSIONS.DEPARTMENTS.VIEW}>
+                    <PlaceholderPage
+                      title="Departments"
+                      description="Manage company departments, units, and manager assignments."
+                    />
+                  </PermissionRoute>
                 }
               />
               <Route
                 path="/positions"
                 element={
-                  <PlaceholderPage
-                    title="Positions"
-                    description="Manage job titles, department hierarchy, and job levels."
-                  />
+                  <PermissionRoute permission={PERMISSIONS.POSITIONS.VIEW}>
+                    <PlaceholderPage
+                      title="Positions"
+                      description="Manage job titles, department hierarchy, and job levels."
+                    />
+                  </PermissionRoute>
                 }
               />
               <Route
                 path="/employees"
                 element={
-                  <PlaceholderPage
-                    title="Employees"
-                    description="View organization roster, profiles, and employee records."
-                  />
+                  <PermissionRoute permission={PERMISSIONS.EMPLOYEES.VIEW}>
+                    <PlaceholderPage
+                      title="Employees"
+                      description="View organization roster, profiles, and employee records."
+                    />
+                  </PermissionRoute>
                 }
               />
               <Route
                 path="/attendance"
                 element={
-                  <PlaceholderPage
-                    title="Attendance"
-                    description="Clock-in records, shift tracking, and manager corrections."
-                  />
+                  <PermissionRoute permission={PERMISSIONS.ATTENDANCE.VIEW}>
+                    <PlaceholderPage
+                      title="Attendance"
+                      description="Clock-in records, shift tracking, and manager corrections."
+                    />
+                  </PermissionRoute>
                 }
               />
               <Route
                 path="/leaves"
                 element={
-                  <PlaceholderPage
-                    title="Leaves"
-                    description="Leave policies, requests review, and annual balances."
-                  />
+                  <PermissionRoute permission={PERMISSIONS.LEAVE_REQUESTS.VIEW}>
+                    <PlaceholderPage
+                      title="Leaves"
+                      description="Leave policies, requests review, and annual balances."
+                    />
+                  </PermissionRoute>
                 }
               />
               <Route
                 path="/work-schedules"
                 element={
-                  <PlaceholderPage
-                    title="Work Schedules"
-                    description="Standard working hours, shifts, and flexible arrangements."
-                  />
+                  <PermissionRoute permission={PERMISSIONS.WORK_SCHEDULES.MANAGE}>
+                    <PlaceholderPage
+                      title="Work Schedules"
+                      description="Standard working hours, shifts, and flexible arrangements."
+                    />
+                  </PermissionRoute>
                 }
               />
               <Route
@@ -149,10 +165,12 @@ function App() {
               <Route
                 path="/roles"
                 element={
-                  <PlaceholderPage
-                    title="Roles & Access"
-                    description="Role-based access control and system permission policies."
-                  />
+                  <PermissionRoute permission={PERMISSIONS.ROLES.VIEW}>
+                    <PlaceholderPage
+                      title="Roles & Access"
+                      description="Role-based access control and system permission policies."
+                    />
+                  </PermissionRoute>
                 }
               />
             </Route>
