@@ -6,18 +6,19 @@ import {
   KeyRound,
   LogOut,
   Building,
+  Loader2,
 } from "lucide-react";
 import { useAuthStore } from "../../store/useAuthStore";
 import { ChangePasswordModal } from "../../features/auth/components/ChangePasswordModal";
+import { useLogout } from "../../features/auth/hooks/useLogout";
 
 interface AppHeaderProps {
   onOpenMobileMenu: () => void;
 }
 
 export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
-  const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const clearSession = useAuthStore((state) => state.clearSession);
+  const { mutate: logout, isPending } = useLogout();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
@@ -39,8 +40,7 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
   }, []);
 
   const handleSignOut = () => {
-    clearSession();
-    navigate("/login", { replace: true });
+    logout();
   };
 
   // Get user initials for avatar
@@ -108,7 +108,9 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
                 <p className="text-xs font-semibold text-white">
                   {user?.firstName} {user?.lastName}
                 </p>
-                <p className="text-[11px] text-slate-400 truncate">{user?.email}</p>
+                <p className="text-[11px] text-slate-400 truncate">
+                  {user?.email}
+                </p>
                 <span className="mt-1.5 inline-block rounded bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium text-blue-400">
                   Org #{user?.organizationId}
                 </span>
@@ -131,11 +133,17 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-red-400 transition hover:bg-red-500/10 hover:text-red-300"
+                  disabled={isPending}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-red-400 transition hover:bg-red-500/10 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <LogOut className="h-4 w-4" />
-                  <span>Sign Out</span>
+                  {isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <LogOut className="h-4 w-4" />
+                  )}
+                  <span>{isPending ? "Signing out..." : "Sign Out"}</span>
                 </button>
+                
               </div>
             </div>
           )}

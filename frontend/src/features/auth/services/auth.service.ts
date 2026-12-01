@@ -26,5 +26,9 @@ export const authService = {
             payload
         );
         return response.data;
+    },
+
+    logout: async() : Promise<void> => {
+        await apiClient.post(API_ROUTES.AUTH.LOGOUT);
     }
 };
