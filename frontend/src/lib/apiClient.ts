@@ -22,7 +22,26 @@ const refreshClient = axios.create({
 //if many requests are made while the accessToken is expired,
 // we want to avoid sending multiple refresh requests to the backend.
 let refreshPromise: Promise<string> | null = null;
-4;
+
+export function refreshAccessToken(): Promise<string> {
+  if (!refreshPromise) {
+    refreshPromise = refreshClient
+      .post<{ accessToken: string }>(API_ROUTES.AUTH.REFRESH)
+      .then((res) => {
+        const newToken = res.data.accessToken;
+        if (!newToken) {
+          throw new Error("Refresh response did not include an access token.");
+        }
+        useAuthStore.getState().setAccessToken(newToken);
+        return newToken;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
+}
 
 // ==========================================
 // REQUEST INTERCEPTOR: Attach JWT Bearer
@@ -73,20 +92,7 @@ apiClient.interceptors.response.use(
 
     try {
       // If a refresh is already in progress, wait for it; otherwise start a new one
-      if (!refreshPromise) {
-        refreshPromise = refreshClient
-          .post<{ accessToken: string }>("/auth/refresh")
-          .then((res) => {
-            const newToken = res.data.accessToken;
-            useAuthStore.getState().setAccessToken(newToken);
-            return newToken;
-          })
-          .finally(() => {
-            refreshPromise = null;
-          });
-      }
-      // Wait for the new token
-      const newToken = await refreshPromise;
+      const newToken = await refreshAccessToken();
 
       originalRequest.headers.Authorization = `Bearer ${newToken}`;
       return apiClient(originalRequest);

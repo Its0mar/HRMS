@@ -1,42 +1,68 @@
-import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
-import { AuthInitializer } from './components/AuthInitializer';
-import { ProtectedRoute } from './components/ProtectedRoute';
-import { useAuthStore } from './store/useAuthStore';
-import { LoginPage } from './features/auth/pages/LoginPage';
-import { RegisterPage } from './features/auth/pages/RegisterPage';
-import { Header } from './features/common/components/Header';
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { AuthInitializer } from "./components/AuthInitializer";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { useAuthStore } from "./store/useAuthStore";
+import { LoginPage } from "./features/auth/pages/LoginPage";
+import { RegisterPage } from "./features/auth/pages/RegisterPage";
+import { AppLayout } from "./layouts/AppLayout";
 
-// Simple temporary Dashboard to verify successful login
+// Reusable page header placeholder for upcoming modules
+function PlaceholderPage({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-bold tracking-tight text-white">{title}</h1>
+        <p className="mt-1 text-xs text-slate-400">{description}</p>
+      </div>
+
+      <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center">
+        <div>
+          <p className="text-sm font-medium text-slate-300">
+            {title} Module Workspace
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            This module interface is ready to be implemented.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Simple Overview Page
 function DashboardPage() {
   const user = useAuthStore((state) => state.user);
-  const clearSession = useAuthStore((state) => state.clearSession);
 
   return (
-    <div className="min-h-screen bg-slate-950 p-8 text-white">
-      <Header/>
-      <div className="mx-auto max-w-4xl rounded-xl border border-slate-800 bg-slate-900 p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold">Welcome, {user?.firstName} {user?.lastName}!</h1>
-            <p className="text-sm text-slate-400">{user?.email} • Organization ID: {user?.organizationId}</p>
-          </div>
-          <button
-            onClick={clearSession}
-            className="rounded-lg bg-red-600/20 px-4 py-2 text-sm font-medium text-red-400 hover:bg-red-600/30"
-          >
-            Sign Out
-          </button>
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-bold tracking-tight text-white">
+          Welcome back, {user?.firstName} {user?.lastName}!
+        </h1>
+        <p className="mt-1 text-xs text-slate-400">
+          Organization Tenant #{user?.organizationId} • {user?.email}
+        </p>
+      </div>
 
-        <div className="mt-6">
-          <h2 className="text-sm font-semibold text-slate-300">Your Assigned Permissions:</h2>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {user?.permissions.map((perm) => (
-              <span key={perm} className="rounded bg-slate-800 px-2.5 py-1 text-xs text-blue-400">
-                {perm}
-              </span>
-            ))}
-          </div>
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 backdrop-blur-xl">
+        <h2 className="text-sm font-semibold text-slate-300">
+          Your Active Permissions ({user?.permissions.length ?? 0}):
+        </h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {user?.permissions.map((perm) => (
+            <span
+              key={perm}
+              className="rounded-lg bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 text-xs font-mono text-blue-400"
+            >
+              {perm}
+            </span>
+          ))}
         </div>
       </div>
     </div>
@@ -48,14 +74,88 @@ function App() {
     <BrowserRouter>
       <AuthInitializer>
         <Routes>
-          {/* Public Route */}
+          {/* Public Routes */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
-          {/* Protected Routes */}
+          {/* Protected Routes inside App Shell Layout */}
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<Navigate to="/departments" replace />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route
+                path="/departments"
+                element={
+                  <PlaceholderPage
+                    title="Departments"
+                    description="Manage company departments, units, and manager assignments."
+                  />
+                }
+              />
+              <Route
+                path="/positions"
+                element={
+                  <PlaceholderPage
+                    title="Positions"
+                    description="Manage job titles, department hierarchy, and job levels."
+                  />
+                }
+              />
+              <Route
+                path="/employees"
+                element={
+                  <PlaceholderPage
+                    title="Employees"
+                    description="View organization roster, profiles, and employee records."
+                  />
+                }
+              />
+              <Route
+                path="/attendance"
+                element={
+                  <PlaceholderPage
+                    title="Attendance"
+                    description="Clock-in records, shift tracking, and manager corrections."
+                  />
+                }
+              />
+              <Route
+                path="/leaves"
+                element={
+                  <PlaceholderPage
+                    title="Leaves"
+                    description="Leave policies, requests review, and annual balances."
+                  />
+                }
+              />
+              <Route
+                path="/work-schedules"
+                element={
+                  <PlaceholderPage
+                    title="Work Schedules"
+                    description="Standard working hours, shifts, and flexible arrangements."
+                  />
+                }
+              />
+              <Route
+                path="/payroll"
+                element={
+                  <PlaceholderPage
+                    title="Payroll"
+                    description="Salary compensation configurations and monthly calculation runs."
+                  />
+                }
+              />
+              <Route
+                path="/roles"
+                element={
+                  <PlaceholderPage
+                    title="Roles & Access"
+                    description="Role-based access control and system permission policies."
+                  />
+                }
+              />
+            </Route>
           </Route>
 
           {/* Catch-all redirect */}
